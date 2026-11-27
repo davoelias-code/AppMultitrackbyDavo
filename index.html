@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Galilea</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#150a26;color:#fff;padding:6px}
+button{border:none;border-radius:8px;padding:10px 6px;font-weight:800;cursor:pointer;font-size:13px}
+input,select{width:100%;background:#fff;color:#111;border:2px solid #f5d67b;border-radius:8px;padding:11px;font-size:16px;font-weight:700}
+.gold{background:#f5d67b;color:#111}.dark{background:#3a2a5e;color:#fff}.red{background:#ff3b30;color:#fff}.green{background:#25D366;color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}
+.top b{color:#f5d67b;font-size:16px}.top span{font-size:11px;color:#c9a8ff}
+.card{background:#24163f;border:1px solid #6b4db3;border-radius:10px;padding:8px;margin-bottom:6px}
+#pantalla1{max-width:480px;margin:0 auto}
+.grid8{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.grid8 div{background:#12081f;border:1px solid #6b4db3;border-radius:8px;padding:6px}
+.grid8 small{color:#f5d67b;font-size:11px;font-weight:900}
+.grid8 input{font-size:11px;padding:6px;border-width:1px}
+#pantalla2{max-width:1100px;margin:0 auto;overflow:hidden}
+.filaP2{display:flex;gap:6px;align-items:flex-start}
+.colIzq{flex:0 0 150px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.transport{display:flex;gap:5px;align-items:center;background:#24163f;border:1px solid #6b4db3;border-radius:10px;padding:6px}
+.transport button{width:40px;height:40px;padding:0;font-size:18px;border-radius:50%;flex-shrink:0}
+.btn-play{background:#25D366;color:#fff}.btn-play.pausa{background:#ff9500}
+.btn-stop{background:#ff3b30;color:#fff}
+.btn-auto{width:44px!important;height:32px!important;border-radius:8px!important;font-size:10px!important;background:#3a2a5e;color:#fff;border:2px solid #6b4db3;padding:0}
+.btn-auto.on{background:#00c2ff;color:#fff;border-color:#fff}
+#tiempo{font-size:10px;color:#c9a8ff;font-weight:700;text-align:center}
+.lista{background:#24163f;border:1px solid #6b4db3;border-radius:10px;padding:6px;display:flex;flex-direction:column;max-height:300px;overflow:hidden}
+.lista-inner{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;max-height:208px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px}
+.lista-inner::-webkit-scrollbar{width:6px}
+.lista-inner::-webkit-scrollbar-thumb{background:#6b4db3;border-radius:99px}
+.song{display:flex;align-items:center;gap:4px;background:#12081f;border:1px solid #6b4db3;border-radius:7px;padding:4px 6px;margin-bottom:4px;cursor:pointer;min-height:36px}
+.song.activa{border-color:#f5d67b}
+.song b{flex:1;font-size:11px;line-height:1.05;word-break:break-word;color:#fff}
+.song.sonando{border-color:#ff3b30;background:#2a0f0f}
+.song.sonando b{color:#ff3b30}
+.song .ord{display:flex;flex-direction:column;gap:1px}
+.song .ord button{padding:1px 4px;font-size:9px;line-height:1.2;background:#3a2a5e;color:#fff}
+#cargaBarWrap{display:none;background:#24163f;border:1px solid #6b4db3;border-radius:8px;padding:6px;margin-bottom:6px}
+#cargaBarWrap div.bar{background:#12081f;height:10px;border-radius:99px;overflow:hidden}
+#cargaBarWrap div.fill{background:#25D366;height:100%;width:0%;transition:width .2s}
+#cargaTxt{font-size:11px;font-weight:800;color:#f5d67b;margin-top:3px;text-align:center}
+.consola{background:#111;padding:6px;border-radius:10px;flex:1;min-width:0}
+.consola-inner{background:#d9d9d9;border-radius:6px;padding:5px;display:flex;gap:4px;overflow-x:auto;justify-content:space-between}
+.canal{background:#e6e6e6;border:1px solid #999;border-radius:5px;min-width:68px;flex:1 1 68px;padding:5px 2px;text-align:center;color:#111}
+.knob{width:20px;height:20px;background:#111;border-radius:50%;margin:0 auto;position:relative}
+.knob::after{content:"";position:absolute;top:2px;left:50%;width:2px;height:7px;background:#fff;transform:translateX(-50%)}
+/* FADER + MEDIDOR EN EL MISMO ESPACIO - NO SE AGRANDA NADA */
+.fader-row{display:flex;justify-content:center;align-items:stretch;gap:3px;height:135px;margin:5px 0}
+.fader-wrap{width:38px;height:135px;position:relative;touch-action:none;cursor:grab;background:#cfcfcf;border-radius:6px;flex-shrink:0}
+.fader-line{position:absolute;left:50%;top:4px;bottom:4px;width:3px;background:#777;transform:translateX(-50%)}
+.fader-thumb{position:absolute;left:-2px;right:-2px;height:22px;background:#111;border:2px solid #f5d67b;border-radius:6px;pointer-events:none}
+.meter{width:7px;height:135px;background:#222;border-radius:99px;overflow:hidden;position:relative;flex-shrink:0}
+.meter-fill{position:absolute;bottom:0;left:0;right:0;height:0%;background:#25D366;transition:height .05s linear}
+.vol{background:#111;color:#f5d67b;font-size:11px;font-weight:900;border-radius:4px;padding:2px 0}
+.name{background:#111;color:#f5d67b;font-size:9px;font-weight:900;padding:5px 1px;border-radius:4px;min-height:26px;display:flex;align-items:center;justify-content:center}
+.btn-ms{width:100%;padding:6px 0;font-size:11px;font-weight:900;border-radius:5px;border:2px solid #333;margin-top:3px}
+.btn-mute{background:#ff6b6b;color:#fff}.btn-mute.activo{background:#ff3b30;box-shadow:0 0 0 2px #fff inset}
+.btn-solo{background:#fff;color:#111}.btn-solo.activo{background:#f5d67b}
+.lr{display:flex;gap:3px;margin-top:3px}
+.lr button{flex:1;padding:6px 0;font-size:11px;font-weight:900;border-radius:5px;border:2px solid #333;background:#fff;color:#111}
+.lr button.activo{background:#00c2ff;color:#fff}
+.canal.solo-on{box-shadow:0 0 0 3px #f5d67b inset;background:#fff7cc}
+.canal.muted{opacity:.5}.canal.solo-off{opacity:.4}
+@media(max-width:700px){#pantalla2{max-width:100%}.colIzq{flex:0 0 130px}}
+</style>
+</head>
+<body>
+<div id="pantalla1">
+<div class="top"><b>✦ Galilea</b><span id="count1">0 canciones</span></div>
+<div class="card">
+<div id="editBanner" style="display:none;background:#f5d67b;color:#111;font-size:12px;font-weight:900;border-radius:8px;padding:6px;text-align:center;margin-bottom:6px">✏️ Editando: <span id="editNombre"></span> <button onclick="cancelarEdicion()" style="background:#111;color:#fff;padding:3px 8px;font-size:11px;margin-left:6px">Cancelar</button></div>
+<input id="nTitulo" placeholder="Nombre de la canción" autocomplete="off">
+<div class="grid8" id="gridFiles"></div>
+<div style="display:flex;gap:6px;margin-top:8px">
+<button class="green" onclick="guardarCancion()" style="flex:2" id="btnGuardar">💾 Guardar</button>
+<button class="red" onclick="limpiarPlaylist()" style="flex:1">Limpiar Playlist</button>
+</div>
+<div style="display:flex;gap:6px;margin-top:6px">
+<button class="gold" onclick="irAP2()" style="flex:1">▶ Modo Reproductor</button>
+</div>
+<div id="msg1" style="font-size:12px;color:#25D366;font-weight:800;text-align:center;margin-top:6px"></div>
+<div id="lista1" style="margin-top:8px"></div>
+</div>
+</div>
+
+<div id="pantalla2" style="display:none">
+<div class="top"><b>✦ Galilea</b><button class="dark" onclick="irAP1()" style="padding:6px 10px;font-size:12px">← Ingreso</button></div>
+<div id="cargaBarWrap"><div class="bar"><div class="fill" id="cargaFill"></div></div><div id="cargaTxt">Cargando 0/8</div></div>
+<div class="filaP2">
+<div class="colIzq">
+<div class="transport">
+<button class="btn-play" id="btnPlay" onclick="togglePlay()">▶</button>
+<button class="btn-stop" onclick="stopAll()">■</button>
+<button class="btn-auto" id="btnAuto" onclick="toggleAuto()">AUTO<br>OFF</button>
+</div>
+<div style="text-align:center"><span id="tiempo">00:00</span></div>
+<div class="lista">
+<div style="font-size:11px;font-weight:900;color:#f5d67b;margin-bottom:5px">PLAYLIST <span id="count2"></span></div>
+<div class="lista-inner" id="lista2"></div>
+<button class="red" onclick="limpiarPlaylist()" style="width:100%;margin-top:6px;font-size:12px">Limpiar Playlist</button>
+</div>
+</div>
+<div class="consola"><div class="consola-inner" id="mixer"></div></div>
+</div>
+</div>
+
+<script>
+var NOMBRES=['Piano','Bass','GE','Drums','Synths','Perc','Guía','Click'];
+var ICONOS=['🎹','🎸','🎸','🥁','🎹','🥁','🎤','⏱️'];
+var canciones=[]; var cancionActual=-1;
+var volState={}, muteState={}, soloState={}, panState={};
+var AUTO=false;
+var cacheBuffers={};
+var editId=null;
+function defaultPrefs(){ var p={vol:[],mute:[],solo:[],pan:[]}; NOMBRES.forEach(function(_,i){p.vol[i]=80;p.mute[i]=false;p.solo[i]=false;p.pan[i]=0;}); return p; }
+function cargarPrefsDeCancion(c){ var p=c.prefs||defaultPrefs(); NOMBRES.forEach(function(_,i){ volState[i]=p.vol[i]; muteState[i]=p.mute[i]; soloState[i]=p.solo[i]; panState[i]=p.pan[i]; }); }
+function guardarPrefsActual(){ if(cancionActual<0) return; var c=canciones[cancionActual]; c.prefs={vol:[],mute:[],solo:[],pan:[]}; NOMBRES.forEach(function(_,i){ c.prefs.vol[i]=volState[i]; c.prefs.mute[i]=muteState[i]; c.prefs.solo[i]=soloState[i]; c.prefs.pan[i]=panState[i]; }); dbPut(c); }
+function lockOri(modo){ try{ if(screen.orientation && screen.orientation.lock){ screen.orientation.lock(modo).catch(function(){}); } }catch(e){} }
+function unlockOri(){ try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){} }
+var DB=null;
+function abrirDB(){ return new Promise(function(res,rej){ var r=indexedDB.open('galilea_db',1); r.onupgradeneeded=function(){ r.result.createObjectStore('canciones',{keyPath:'id'}); }; r.onsuccess=function(){ DB=r.result; res(); }; r.onerror=function(){ rej(r.error); }; });}
+function dbGetAll(){ return new Promise(function(res,rej){ var tx=DB.transaction('canciones','readonly'); var rq=tx.objectStore('canciones').getAll(); rq.onsuccess=function(){res(rq.result||[]);}; rq.onerror=function(){rej(rq.error);}; });}
+function dbPut(c){ return new Promise(function(res){ var tx=DB.transaction('canciones','readwrite'); tx.objectStore('canciones').put(c); tx.oncomplete=function(){res();}; tx.onerror=function(){res();}; });}
+function dbDelete(id){ return new Promise(function(res){ var tx=DB.transaction('canciones','readwrite'); tx.objectStore('canciones').delete(id); tx.oncomplete=function(){res();}; tx.onerror=function(){res();}; });}
+function dbClear(){ return new Promise(function(res,rej){ var tx=DB.transaction('canciones','readwrite'); tx.objectStore('canciones').clear(); tx.oncomplete=function(){res();}; tx.onerror=function(){res();}; });}
+var grid=document.getElementById('gridFiles');
+NOMBRES.forEach(function(n,i){ var d=document.createElement('div'); d.innerHTML='<small>'+ICONOS[i]+' '+(i+1)+' '+n+'</small><input type="file" id="file-'+i+'" accept="audio/*"><span id="fn-'+i+'" style="font-size:10px;color:#25D366"></span>'; grid.appendChild(d); d.querySelector('input').addEventListener('change',function(){ if(this.files[0]) document.getElementById('fn-'+i).innerText='✓ '+this.files[0].name; }); });
+function irAP1(){ unlockOri(); lockOri('portrait'); document.getElementById('pantalla2').style.display='none'; document.getElementById('pantalla1').style.display='block'; renderLista1(); }
+function irAP2(){ unlockOri(); lockOri('landscape'); document.getElementById('pantalla1').style.display='none'; document.getElementById('pantalla2').style.display='block'; renderLista2(); renderMixer(); }
+function limpiarForm(){ document.getElementById('nTitulo').value=''; for(var j=0;j<8;j++){ document.getElementById('file-'+j).value=''; document.getElementById('fn-'+j).innerText=''; } }
+function cancelarEdicion(){ editId=null; document.getElementById('editBanner').style.display='none'; document.getElementById('btnGuardar').innerText='💾 Guardar'; limpiarForm(); }
+async function guardarCancion(){
+  var titulo=document.getElementById('nTitulo').value.trim();
+  if(!titulo){ alert('Escribe el nombre de la canción'); document.getElementById('nTitulo').focus(); return; }
+  if(editId){
+    var c=canciones.find(function(x){return x.id===editId});
+    if(!c){ cancelarEdicion(); return; }
+    c.titulo=titulo;
+    for(var i=0;i<8;i++){ var f=document.getElementById('file-'+i).files[0]; if(f){ c.files[i]={nombre:f.name,tipo:f.type,blob:f}; } }
+    await dbPut(c); delete cacheBuffers[c.id]; cancelarEdicion();
+    document.getElementById('msg1').innerText='✅ Actualizada: '+titulo; setTimeout(function(){document.getElementById('msg1').innerText='';},2000);
+    renderLista1(); renderLista2(); precargarEnFondo(); return;
+  }
+  var files=[]; for(var i=0;i<8;i++){ var f2=document.getElementById('file-'+i).files[0]; files.push(f2?{nombre:f2.name,tipo:f2.type,blob:f2}:null); }
+  if(files.every(function(x){return !x;})){ if(!confirm('Sin audios. ¿Guardar igual?')) return; }
+  var nueva={id:'c_'+Date.now(), titulo:titulo, files:files, orden:Date.now(), prefs:defaultPrefs()};
+  await dbPut(nueva); canciones.push(nueva);
+  limpiarForm();
+  document.getElementById('msg1').innerText='✅ Guardada: '+titulo; setTimeout(function(){document.getElementById('msg1').innerText='';},2000);
+  renderLista1(); precargarEnFondo();
+}
+function editarCancion(id){
+  var c=canciones.find(function(x){return x.id===id}); if(!c) return;
+  editId=id; document.getElementById('nTitulo').value=c.titulo;
+  document.getElementById('editNombre').innerText=c.titulo;
+  document.getElementById('editBanner').style.display='block';
+  document.getElementById('btnGuardar').innerText='💾 Actualizar';
+  for(var i=0;i<8;i++){ document.getElementById('file-'+i).value=''; var f=c.files[i]; document.getElementById('fn-'+i).innerText=f?'Actual: '+f.nombre:'— sin track —'; }
+  document.getElementById('nTitulo').focus();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function borrarCancion(id){
+  var c=canciones.find(function(x){return x.id===id}); if(!c) return;
+  if(!confirm('¿Borrar "'+c.titulo+'"?')) return;
+  await dbDelete(id); delete cacheBuffers[id];
+  var idx=canciones.findIndex(function(x){return x.id===id});
+  if(idx>=0) canciones.splice(idx,1);
+  if(editId===id) cancelarEdicion();
+  if(cancionActual===idx){ stopAll(); cancionActual=-1; buffers=[]; }
+  else if(cancionActual>idx){ cancionActual--; }
+  renderLista1(); renderLista2();
+}
+async function limpiarPlaylist(){
+  if(canciones.length===0){ alert('Ya está vacío'); return; }
+  if(!confirm('¿Borrar TODAS las '+canciones.length+' canciones y sus tracks? Esto no se puede deshacer.')) return;
+  await dbClear(); canciones=[]; cancionActual=-1; cacheBuffers={}; AUTO=false; actualizarBtnAuto(); stopAll(); editId=null; document.getElementById('editBanner').style.display='none'; document.getElementById('btnGuardar').innerText='💾 Guardar';
+  limpiarForm();
+  renderLista1(); renderLista2(); renderMixer(); alert('✅ Playlist limpio. Todo en cero.');
+}
+function renderLista1(){ document.getElementById('count1').innerText=canciones.length+' canciones'; var el=document.getElementById('lista1'); if(canciones.length===0){ el.innerHTML='<div style="font-size:12px;color:#c9a8ff;text-align:center">Sin canciones todavía</div>'; return; } var h='<div style="display:flex;gap:6px;overflow-x:auto">'; canciones.forEach(function(c){ h+='<div style="background:#12081f;border:1px solid #6b4db3;border-radius:8px;padding:6px;min-width:135px"><b style="font-size:12px">'+c.titulo+'</b><br><span style="font-size:11px;color:#25D366">'+c.files.filter(function(f){return f}).length+'/8 tracks</span><div style="display:flex;gap:4px;margin-top:5px"><button onclick="editarCancion(\''+c.id+'\')" title="Editar" style="flex:1;padding:6px 0;font-size:15px;background:#f5d67b;color:#111">✏️</button><button onclick="borrarCancion(\''+c.id+'\')" title="Borrar" style="flex:1;padding:6px 0;font-size:15px;background:#ff3b30;color:#fff">🗑️</button></div></div>'; }); el.innerHTML=h+'</div>'; }
+function renderLista2(){ document.getElementById('count2').innerText='('+canciones.length+')'; var el=document.getElementById('lista2'); if(canciones.length===0){ el.innerHTML='<div style="font-size:12px;color:#c9a8ff">Vacío</div>'; return; } var h=''; canciones.forEach(function(c,idx){ var sonando=(idx===cancionActual && isPlaying)?' sonando':''; h+='<div class="song '+(idx===cancionActual?'activa':'')+sonando+'" onclick="seleccionarCancion('+idx+')"><b>'+(idx+1)+'. '+c.titulo+'</b><div class="ord"><button onclick="event.stopPropagation();mover('+idx+',-1)">▲</button><button onclick="event.stopPropagation();mover('+idx+',1)">▼</button></div></div>'; }); el.innerHTML=h; }
+function mover(idx,dir){ var nuevo=idx+dir; if(nuevo<0||nuevo>=canciones.length) return; var tmp=canciones[idx]; canciones[idx]=canciones[nuevo]; canciones[nuevo]=tmp; if(cancionActual===idx) cancionActual=nuevo; else if(cancionActual===nuevo) cancionActual=idx; renderLista2(); }
+var ctx=null, sources=[], gains=[], panners=[], buffers=[], analysers=[], isPlaying=false, startAt=0, pauseAt=0, timer=null, duracion=0, meterRAF=null;
+function fmt(s){if(!isFinite(s))s=0;var m=Math.floor(s/60),ss=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+function asegurarCtx(){ if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }
+function actualizarMediaSession(){
+  try{
+    if(!('mediaSession' in navigator)) return;
+    var titulo=cancionActual>=0?canciones[cancionActual].titulo:'Galilea';
+    navigator.mediaSession.metadata=new MediaMetadata({title:titulo, artist:'Galilea', album:'Playlist'});
+    navigator.mediaSession.setActionHandler('play', function(){ if(!isPlaying) togglePlay(); });
+    navigator.mediaSession.setActionHandler('pause', function(){ if(isPlaying) togglePlay(); });
+    navigator.mediaSession.setActionHandler('stop', function(){ stopAll(); });
+    navigator.mediaSession.setActionHandler('nexttrack', function(){ if(cancionActual+1<canciones.length) seleccionarCancion(cancionActual+1, true); });
+    navigator.mediaSession.setActionHandler('previoustrack', function(){ if(cancionActual>0) seleccionarCancion(cancionActual-1, true); });
+  }catch(e){}
+}
+function mostrarCarga(n,total){ var w=document.getElementById('cargaBarWrap'); w.style.display='block'; document.getElementById('cargaFill').style.width=Math.round(n/total*100)+'%'; document.getElementById('cargaTxt').innerText='Cargando '+n+'/'+total+' tracks...'; if(n>=total){ setTimeout(function(){w.style.display='none';},400); } }
+async function decodificarCancion(c, conBarra){
+  asegurarCtx();
+  if(cacheBuffers[c.id]) return cacheBuffers[c.id];
+  var resultados=new Array(8).fill(null); var hechos=0;
+  if(conBarra) mostrarCarga(0,8);
+  await Promise.all(c.files.map(async function(f,i){
+    if(!f || !f.blob){ hechos++; if(conBarra) mostrarCarga(hechos,8); return; }
+    try{ var ab=await f.blob.arrayBuffer(); var buf=await ctx.decodeAudioData(ab.slice(0)); resultados[i]=buf; }catch(e){ resultados[i]=null; }
+    hechos++; if(conBarra) mostrarCarga(hechos,8);
+  }));
+  cacheBuffers[c.id]=resultados; return resultados;
+}
+function precargarEnFondo(){
+  canciones.forEach(function(c,idx){
+    if(cacheBuffers[c.id]) return;
+    if(idx===cancionActual || idx===cancionActual+1 || idx===0){
+      setTimeout(function(){ decodificarCancion(c,false); }, idx*150);
+    }
+  });
+}
+async function seleccionarCancion(idx, autoPlay){
+  var eraPlaying=isPlaying;
+  var debeSonar = autoPlay===true || (eraPlaying && AUTO);
+  stopAll(true); cancionActual=idx; var c=canciones[idx];
+  cargarPrefsDeCancion(c);
+  buffers=await decodificarCancion(c,true);
+  duracion=0; buffers.forEach(function(b){ if(b && b.duration>duracion) duracion=b.duration; });
+  pauseAt=0; renderLista2(); renderMixer(); document.getElementById('tiempo').innerText='00:00'; actualizarMediaSession();
+  if(canciones[idx+1]) setTimeout(function(){ decodificarCancion(canciones[idx+1],false); },100);
+  if(debeSonar){ togglePlay(); }
+}
+function aplicarMezcla(){ var haySolo=NOMBRES.some(function(_,i){return soloState[i];}); for(var i=0;i<8;i++){ if(!gains[i]) continue; var audible=haySolo ? soloState[i] : !muteState[i]; gains[i].gain.value=audible ? (volState[i]/100) : 0; if(panners[i]) panners[i].pan.value=panState[i]; } }
+// --- MEDIDORES ---
+function iniciarMedidores(){
+  if(meterRAF) cancelAnimationFrame(meterRAF);
+  var data = new Uint8Array(256);
+  function loop(){
+    for(var i=0;i<8;i++){
+      var fill=document.getElementById('meter-'+i);
+      if(!fill) continue;
+      var lvl=0;
+      if(analysers[i] && isPlaying){
+        analysers[i].getByteTimeDomainData(data);
+        var peak=0;
+        for(var k=0;k<data.length;k++){ var v=Math.abs(data[k]-128)/128; if(v>peak) peak=v; }
+        lvl=Math.min(100, peak*140);
+      }
+      fill.style.height=lvl+'%';
+      fill.style.background = lvl>85 ? '#ff3b30' : lvl>65 ? '#f5d67b' : '#25D366';
+    }
+    if(isPlaying) meterRAF=requestAnimationFrame(loop);
+    else { meterRAF=null; }
+  }
+  if(isPlaying) meterRAF=requestAnimationFrame(loop);
+}
+function apagarMedidores(){
+  for(var i=0;i<8;i++){ var f=document.getElementById('meter-'+i); if(f) f.style.height='0%'; }
+}
+// --- MIXER CON FADER TACTIL ---
+function renderMixer(){
+  var haySolo=NOMBRES.some(function(_,i){return soloState[i];});
+  var html='';
+  NOMBRES.forEach(function(n,i){
+    var clase='';
+    if(soloState[i]) clase=' solo-on'; else if(muteState[i]) clase=' muted'; else if(haySolo) clase=' solo-off';
+    var top = (100 - volState[i]) / 100 * (135-22);
+    html+='<div class="canal'+clase+'"><div class="knob"></div><div class="fader-row"><div class="fader-wrap" id="fader-'+i+'" data-i="'+i+'"><div class="fader-line"></div><div class="fader-thumb" id="thumb-'+i+'" style="top:'+top+'px"></div></div><div class="meter"><div class="meter-fill" id="meter-'+i+'"></div></div></div><div class="vol" id="vol-'+i+'">'+volState[i]+'%</div><div class="name">'+ICONOS[i]+' '+n+'</div><button class="btn-ms btn-mute '+(muteState[i]?'activo':'')+'" onclick="toggleMute('+i+')">M</button><button class="btn-ms btn-solo '+(soloState[i]?'activo':'')+'" onclick="toggleSolo('+i+')">S</button><div class="lr"><button class="'+(panState[i]===-1?'activo':'')+'" onclick="setPan('+i+',-1)">L</button><button class="'+(panState[i]===1?'activo':'')+'" onclick="setPan('+i+',1)">R</button></div></div>';
+  });
+  document.getElementById('mixer').innerHTML=html;
+  aplicarMezcla();
+  // Enganchar faders táctiles sin redibujar
+  for(var i=0;i<8;i++){ engancharFader(i); }
+}
+function engancharFader(i){
+  var el=document.getElementById('fader-'+i);
+  if(!el) return;
+  var moviendo=false;
+  function setDesdeEvento(e){
+    var r=el.getBoundingClientRect();
+    var y = (e.clientY!==undefined?e.clientY:e.touches[0].clientY) - r.top;
+    var pct = 100 - Math.max(0, Math.min(100, y / r.height * 100));
+    cambiarVol(i, Math.round(pct));
+  }
+  el.addEventListener('pointerdown', function(e){ moviendo=true; el.setPointerCapture(e.pointerId); setDesdeEvento(e); e.preventDefault(); });
+  el.addEventListener('pointermove', function(e){ if(moviendo) setDesdeEvento(e); });
+  el.addEventListener('pointerup', function(){ moviendo=false; });
+  el.addEventListener('pointercancel', function(){ moviendo=false; });
+}
+function toggleMute(i){ muteState[i]=!muteState[i]; if(muteState[i]) soloState[i]=false; guardarPrefsActual(); renderMixer(); }
+function toggleSolo(i){ if(soloState[i]) soloState[i]=false; else { NOMBRES.forEach(function(_,k){soloState[k]=false;}); soloState[i]=true; muteState[i]=false; } guardarPrefsActual(); renderMixer(); }
+function setPan(i,v){ panState[i]=(panState[i]===v?0:v); guardarPrefsActual(); renderMixer(); }
+// FIX PUNTO 3: cambiarVol ya NO redibuja todo el mixer, solo actualiza ese canal
+function cambiarVol(i,v){
+  volState[i]=parseInt(v);
+  var volEl=document.getElementById('vol-'+i);
+  if(volEl) volEl.innerText=volState[i]+'%';
+  var thumb=document.getElementById('thumb-'+i);
+  if(thumb) thumb.style.top = ((100 - volState[i]) / 100 * (135-22)) + 'px';
+  if(gains[i]){ var haySolo=NOMBRES.some(function(_,k){return soloState[k];}); var audible=haySolo ? soloState[i] : !muteState[i]; if(audible) gains[i].gain.value=volState[i]/100; }
+  guardarPrefsActual();
+}
+function crearSources(desde){
+  sources=[]; gains=[]; panners=[]; analysers=[];
+  for(var i=0;i<8;i++){
+    if(!buffers[i]){ sources[i]=null; gains[i]=null; panners[i]=null; analysers[i]=null; continue; }
+    var src=ctx.createBufferSource(); src.buffer=buffers[i];
+    var g=ctx.createGain(); var an=ctx.createAnalyser(); an.fftSize=512; var p=ctx.createStereoPanner();
+    src.connect(g); g.connect(an); an.connect(p); p.connect(ctx.destination);
+    src.start(0, desde); sources[i]=src; gains[i]=g; panners[i]=p; analysers[i]=an;
+  }
+  aplicarMezcla();
+}
+async function toggleAuto(){
+  AUTO=!AUTO; actualizarBtnAuto();
+  if(AUTO){
+    if(canciones.length===0){ AUTO=false; actualizarBtnAuto(); alert('Playlist vacío'); return; }
+    if(cancionActual<0){ await seleccionarCancion(0, true); return; }
+    if(!isPlaying){
+      if(!buffers || buffers.length===0 || !cacheBuffers[canciones[cancionActual].id]){
+        await seleccionarCancion(cancionActual, true);
+      } else {
+        togglePlay();
+      }
+    }
+  }
+}
+function actualizarBtnAuto(){ var b=document.getElementById('btnAuto'); b.innerHTML=AUTO?'AUTO<br>ON':'AUTO<br>OFF'; b.classList.toggle('on',AUTO); }
+function togglePlay(){
+  if(cancionActual<0){ alert('Elige una canción'); return; }
+  asegurarCtx();
+  if(isPlaying){
+    pauseAt=ctx.currentTime-startAt; detenerSources(); isPlaying=false; document.getElementById('btnPlay').innerText='▶'; document.getElementById('btnPlay').classList.remove('pausa'); clearInterval(timer);
+    if(meterRAF) cancelAnimationFrame(meterRAF); apagarMedidores();
+    renderLista2(); actualizarMediaSession();
+    if(AUTO){ AUTO=false; actualizarBtnAuto(); }
+    return; }
+  if(pauseAt>=duracion-0.2) pauseAt=0;
+  if(!buffers || buffers.length===0){ seleccionarCancion(cancionActual, true); return; }
+  crearSources(pauseAt); startAt=ctx.currentTime-pauseAt; isPlaying=true;
+  document.getElementById('btnPlay').innerText='⏸'; document.getElementById('btnPlay').classList.add('pausa');
+  renderLista2(); actualizarMediaSession(); iniciarMedidores();
+  clearInterval(timer); timer=setInterval(function(){ var cur=ctx.currentTime-startAt; document.getElementById('tiempo').innerText=fmt(cur); if(cur>=duracion){ onTerminoCancion(); } },200);
+}
+function onTerminoCancion(){
+  stopAll(true);
+  if(AUTO && canciones.length>0){
+    var siguiente=cancionActual+1;
+    if(siguiente>=canciones.length){
+      AUTO=false; actualizarBtnAuto();
+      document.getElementById('btnPlay').innerText='▶';
+      document.getElementById('btnPlay').classList.remove('pausa');
+      document.getElementById('tiempo').innerText='00:00';
+      renderLista2();
+      return;
+    }
+    seleccionarCancion(siguiente, true);
+  } else {
+    document.getElementById('btnPlay').innerText='▶';
+    document.getElementById('btnPlay').classList.remove('pausa');
+    document.getElementById('tiempo').innerText='00:00';
+    renderLista2();
+  }
+}
+function detenerSources(){ sources.forEach(function(s){ try{s.stop();}catch(e){} }); sources=[]; }
+function stopAll(sil){ detenerSources(); isPlaying=false; pauseAt=0; if(meterRAF) cancelAnimationFrame(meterRAF); apagarMedidores(); if(!sil){ document.getElementById('btnPlay').innerText='▶'; document.getElementById('btnPlay').classList.remove('pausa'); document.getElementById('tiempo').innerText='00:00'; renderLista2(); } clearInterval(timer); }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && isPlaying){ asegurarCtx(); } });
+(async function(){ await abrirDB(); canciones=await dbGetAll(); canciones.sort(function(a,b){return (a.orden||0)-(b.orden||0);}); canciones.forEach(function(c){ if(!c.prefs) c.prefs=defaultPrefs(); }); if(canciones.length>0){ cargarPrefsDeCancion(canciones[0]); } else { var d=defaultPrefs(); NOMBRES.forEach(function(_,i){ volState[i]=d.vol[i]; muteState[i]=d.mute[i]; soloState[i]=d.solo[i]; panState[i]=d.pan[i]; }); } renderLista1(); renderLista2(); renderMixer(); lockOri('portrait'); precargarEnFondo(); })();
+</script>
+</body>
+</html>
